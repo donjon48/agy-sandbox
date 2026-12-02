@@ -37,7 +37,7 @@ def test_feet_to_meters(feet: float, expected_meters: float) -> None:
     [
         (0.0, 0.0),
         (0.3048, 1.0),
-        (1.0, 1.0 / 0.3048),
+        (1.0, 3.2808399),
         (-1.524, -5.0),
         (30.48, 100.0),
     ],
@@ -64,7 +64,7 @@ def test_cfs_to_lps(cfs: float, expected_lps: float) -> None:
     [
         (0.0, 0.0),
         (28.316846592, 1.0),
-        (100.0, 100.0 / 28.316846592),
+        (100.0, 3.5314667),
         (-70.79211648, -2.5),
     ],
 )
@@ -98,11 +98,34 @@ def test_convert_dispatch(
 
 
 @pytest.mark.parametrize(
+    ("value", "from_unit", "to_unit"),
+    [
+        (10.0, "ft", "ft"),
+        (10.0, "feet", "ft"),
+        (3.5, "m", "meters"),
+        (2.0, "cfs", "ft3/s"),
+        (5.0, "lps", "L/s"),
+    ],
+)
+def test_convert_same_unit_returns_unchanged(
+    value: float, from_unit: str, to_unit: str
+) -> None:
+    assert convert(value, from_unit, to_unit) == value
+
+
+@pytest.mark.parametrize("bad_value", [float("nan"), float("inf"), float("-inf")])
+def test_convert_rejects_non_finite_values(bad_value: float) -> None:
+    with pytest.raises(ValueError, match="finite"):
+        convert(bad_value, "ft", "m")
+    with pytest.raises(ValueError, match="finite"):
+        convert(bad_value, "ft", "ft")
+
+
+@pytest.mark.parametrize(
     ("from_unit", "to_unit"),
     [
         ("ft", "lps"),
         ("cfs", "m"),
-        ("ft", "ft"),
         ("yards", "m"),
         ("ft", "km"),
     ],

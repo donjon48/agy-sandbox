@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import math
 from collections.abc import Callable, Sequence
 
 METERS_PER_FOOT = 0.3048  # Exact international foot definition.
@@ -62,8 +63,12 @@ def _normalize_unit(unit: str) -> str:
 
 def convert(value: float, from_unit: str, to_unit: str) -> float:
     """Convert a numeric value between supported length or flow-rate units."""
+    if not math.isfinite(value):
+        raise ValueError(f"Value must be finite, got {value!r}")
     src = _normalize_unit(from_unit)
     dst = _normalize_unit(to_unit)
+    if src == dst:
+        return value
     func = _CONVERSIONS.get((src, dst))
     if func is None:
         raise ValueError(f"Unsupported conversion: {from_unit!r} to {to_unit!r}")
