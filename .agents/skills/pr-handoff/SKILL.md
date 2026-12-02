@@ -38,3 +38,11 @@ What could break, and what the reviewer should look at first.
 ## After you open it
 
 Stop there. Don't merge, and don't push more commits unless the reviewer asks for changes.
+
+## When you push fixes after a review
+
+Fixes are not finished until the pull request shows them. After you push:
+
+1. Post a comment on the pull request that lists each review item and what you did about it, in the same order as the review. If you skipped or changed an item, say why.
+2. Update the pull request description so the Files and How I tested it sections match the branch as it is now.
+3. Stop again and leave it for the next review.
